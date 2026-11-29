@@ -51,7 +51,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   evaluations with a warning annotation, and the gate report now says "OpenAI API key rejected (HTTP 401)" instead
   of "not available to this run". Any other result still runs them: a 403 can be a restricted key that lacks only
   the models scope, and a network error, 429 or 5xx says nothing about the key. A key whose quota is used up still
-  lists models, so it is not caught. The key goes to curl through its config on stdin, not argv.
+  lists models, so it is not caught. A secret holding a quote, backslash or whitespace is skipped as malformed.
+  The key goes to curl through its config on stdin, not argv, and the check run names the skip reason too.
   `tests/test_check_openai_api_key.py` covers each case against a local stub server.
 
 ## [1.18.6] - 2026-11-20

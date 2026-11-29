@@ -134,7 +134,8 @@ def parse_evaluation_results(content, exit_code=""):
         # A key that was present but rejected is a different skip from the
         # routine no-key one (Dependabot/fork PRs): pass its reason on, so the
         # gate report doesn't say "not available" about an expired secret.
-        reason = content.lstrip()[len(SKIPPED_MARKER) :].splitlines()[0].strip()
+        rest = content.lstrip()[len(SKIPPED_MARKER) :].splitlines()
+        reason = rest[0].strip() if rest else ""
         if reason and reason != NO_KEY_REASON:
             results["error"] = reason
         return results

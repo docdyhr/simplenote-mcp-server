@@ -10,6 +10,7 @@ skip reason through parse_eval_results.py and render_quality_gate_report.sh.
 
 import http.server
 import importlib.util
+import json
 import os
 import shutil
 import socket
@@ -236,3 +237,65 @@ def test_report_names_a_rejected_key(tmp_path):
 def test_report_keeps_the_no_key_wording(tmp_path):
     report = _render(tmp_path, "")
     assert "`OPENAI_API_KEY` is not available to this run." in report
+
+
+@pytest.mark.parametrize(
+    "key", ['"sk-quoted"', "sk-two\nlines", "sk-a b", "sk-back\\slash"]
+)
+def test_malformed_key_is_skipped_without_calling_the_api(tmp_path, fake_openai, key):
+    """A quote, backslash or whitespace would corrupt curl's config line."""
+    result, output, placeholder = _run(tmp_path, key, f"{fake_openai}/v1/models")
+    assert result.returncode == 0, result.stderr
+    assert output == "has-api-key=false\n"
+    assert placeholder is not None
+    assert placeholder.startswith("Evaluations skipped: OpenAI API key malformed")
+    assert _FakeOpenAI.seen_auth == []
+    assert key not in result.stdout + result.stderr
+
+
+def test_bare_skip_marker_does_not_crash_the_parser():
+    parser = _load_parser()
+    r = parser.parse_evaluation_results("Evaluations skipped:", exit_code="")
+    assert r["status"] == "skipped"
+    assert r["error"] is None
+
+
+CHECK_SCRIPT = REPO_ROOT / ".github" / "scripts" / "create-quality-gate-check.js"
+_NODE_DRIVER = """
+const script = require(process.argv[1]);
+const github = {rest: {checks: {create: async (p) => console.log(JSON.stringify(p))}}};
+script({github, context: {repo: {owner: "o", repo: "r"}, sha: "abc"}});
+"""
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
+@pytest.mark.parametrize(
+    ("reason", "expected"),
+    [
+        (REJECTED_REASON, REJECTED_REASON),
+        ("", "OPENAI_API_KEY is not available to this run"),
+    ],
+)
+def test_check_run_summary_names_the_skip_reason(reason, expected):
+    env = {
+        "PATH": BASE_PATH,
+        "STATUS": "skipped",
+        "ERROR_REASON": reason,
+        "PASS_RATE": "0",
+    }
+    node = shutil.which("node")
+    assert node
+    env["PATH"] = f"{Path(node).parent}{os.pathsep}{BASE_PATH}"
+    result = subprocess.run(
+        ["node", "-e", _NODE_DRIVER, str(CHECK_SCRIPT)],
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    summary = json.loads(result.stdout)["output"]["summary"]
+    assert summary.startswith(expected)
+    if reason:
+        assert "not available" not in summary

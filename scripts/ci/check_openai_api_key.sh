@@ -35,6 +35,16 @@ if [ -z "${OPENAI_API_KEY:-}" ]; then
   exit 0
 fi
 
+# A quote, backslash or whitespace would break the curl config line below,
+# and no real key contains one (a secret pasted with quotes or a newline).
+case "$OPENAI_API_KEY" in
+  *[\"\\[:space:]]*)
+    skip "OpenAI API key malformed (contains a quote, backslash or whitespace)"
+    echo "::warning title=OpenAI API key malformed::the OPENAI_API_KEY secret contains a quote, backslash or whitespace, so the LLM evaluations were skipped. Re-enter the secret."
+    exit 0
+    ;;
+esac
+
 # The header goes through curl's config on stdin, never argv, so the key
 # stays out of the process list.
 status=$(printf 'header = "Authorization: Bearer %s"\n' "$OPENAI_API_KEY" |
