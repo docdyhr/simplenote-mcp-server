@@ -8,7 +8,10 @@ module.exports = async ({ github, context }) => {
   if (process.env.STATUS === "skipped") {
     conclusion = "neutral";
     title = "⏭️ Evaluations Skipped";
-    summary = "OPENAI_API_KEY is not available to this run (Dependabot or fork PR)";
+    // A rejected or malformed key passes its reason on; the routine skip has none
+    summary = process.env.ERROR_REASON
+      ? `${process.env.ERROR_REASON}: replace or delete the OPENAI_API_KEY secret`
+      : "OPENAI_API_KEY is not available to this run (Dependabot or fork PR)";
   } else if (evalResult === "success" && qualityGatePassed) {
     conclusion = "success";
     title = "✅ Quality Gate Passed";

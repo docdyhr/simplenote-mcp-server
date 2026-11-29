@@ -32,6 +32,7 @@ import sys
 OUTPUT_FILE = "evaluation-output.txt"
 RESULTS_MARKER = "Evaluation Results:"
 SKIPPED_MARKER = "Evaluations skipped:"  # written by check_openai_api_key.sh
+NO_KEY_REASON = "API key not available"  # its routine no-secret skip
 CRITERIA = ("accuracy", "completeness", "relevance", "clarity", "reasoning")
 PASS_MARK = 3.5
 # mcp-evals' placeholder when grading or JSON.parse fails (all ratings 0)
@@ -130,6 +131,13 @@ def parse_evaluation_results(content, exit_code=""):
         return results
     if content.lstrip().startswith(SKIPPED_MARKER):
         results["status"] = "skipped"
+        # A key that was present but rejected is a different skip from the
+        # routine no-key one (Dependabot/fork PRs): pass its reason on, so the
+        # gate report doesn't say "not available" about an expired secret.
+        rest = content.lstrip()[len(SKIPPED_MARKER) :].splitlines()
+        reason = rest[0].strip() if rest else ""
+        if reason and reason != NO_KEY_REASON:
+            results["error"] = reason
         return results
     if exit_code not in ("", "0"):
         results["error"] = f"mcp-evals exited with exit code {exit_code}" + (
