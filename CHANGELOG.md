@@ -42,6 +42,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `docs/development/evaluation-best-practices.md`'s "Development Setup Guide" link now points
   at its source-install section.
 
+### CI
+
+- The evaluation quality gate now checks that `OPENAI_API_KEY` is accepted before it starts mcp-evals (#1092).
+  `scripts/ci/check_openai_api_key.sh` used to check only that the secret was set, so an expired key started the
+  suite, mcp-evals hung after its first 401, and every code-touching PR waited out the ~10-minute timeout and
+  showed a failed `run-evaluations` job. The script now calls `GET /v1/models` (20 s cap). A 401 or 403 skips the
+  evaluations with a warning annotation and an "OpenAI API key rejected (HTTP 401)" reason, which the gate reports
+  as skipped. Any other result (network error, 429, 5xx) still runs them. The key goes to curl through its config on
+  stdin, not argv. `tests/test_check_openai_api_key.py` covers each case against a local stub server.
+
 ## [1.18.6] - 2026-11-20
 
 ### Removed
