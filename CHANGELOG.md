@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Dependency refresh (2026-11-29)**: the Docker image (`requirements-runtime-lock.txt`) gets
+  `starlette` 1.9.0 → 1.10.0, `uvicorn` 0.54.0 → 0.55.0, `sse-starlette` 3.5.1 → 3.7.1,
+  `httpx2`/`httpcore2` 2.16.0 → 2.16.2, `typer` 0.29.1 → 0.29.3, `python-multipart` 0.0.32 →
+  0.0.34, `multidict` 7.1.0 → 7.2.1, `pycparser` 3.11 → 3.12 and `annotated-doc` 0.0.6 → 0.0.7.
+  That is the same set a clean `pip install .` resolves today. The dev lock moves the same pins
+  plus 27 others, including two docs-tooling majors: `pymdown-extensions` 12.3 → 13.1.2 and
+  `watchdog` 6.0.0 → 7.1.1. Under both versions `mkdocs build` builds all 48 pages. Apart from
+  asset hashes, two pages differ: pymdown-extensions 13 fixes garbled emphasis on the
+  product-requirements page, and mkdocstrings-python 2.0.11 drops a hover title on exception names.
+  The dev lock now pins `cloudpickle` 3.1.3, which `joblib` requires and the lock had left out.
+  `package-lock.json` gets `npm update` within the existing ranges (24 dev-only entries).
+  Held back: `python-dateutil` 4.0.0 (`pyproject.toml` caps it at `<4.0.0`), `mando` 0.8 (radon
+  6.0.1 requires `<0.8`) and `httpx` 0.29.0 (starlette declares `httpx<0.29.0`). No advisory is
+  patched or introduced: OSV reports the same 7 dismissed `mcp-evals` transitive findings on
+  `main` and on this branch. Both locks still target Python 3.13 only. 17 more packages now need
+  Python ≥3.11 (`pymdown-extensions` 13 needs ≥3.11.5), which doesn't change who can install the
+  locks.
+
 ### Fixed
 
 - Docker Compose and the Helm chart exited at startup in every release since 1.16.1. Both run
