@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Primary, CI-wired pytest tree (`testpaths = tests` in `pytest.ini`) — 75 test files. All new tests go here, not in the legacy `simplenote_mcp/tests/` tree (see that folder's `AGENTS.md`).
+Primary, CI-wired pytest tree (`testpaths = tests` in `pytest.ini`) — 73 test files. All new tests go here, not in the legacy `simplenote_mcp/tests/` tree (see that folder's `AGENTS.md`).
 
 ## Ownership
 
@@ -24,8 +24,6 @@ Primary, CI-wired pytest tree (`testpaths = tests` in `pytest.ini`) — 75 test 
 - `test_tool_pin_parity.py` fails when pyproject's exact `ruff`/`mypy` pin differs from `requirements-lock.txt`, the pre-commit hook `rev:`, or a `<tool>==` pin in a workflow. Dependabot bumps only pyproject and the lock, so on a failing bot PR bump the hook `rev:` on that branch. Don't loosen the test.
 - `test_packaging_metadata.py` fails when package metadata moves out of `pyproject.toml`'s `[project]` table (classifiers, license, anything but `version` in `setup.py`, any `[metadata]`/`[options]` in `setup.cfg`), where setuptools ignores it, or when `include-package-data = false` goes (the `.sh` dev scripts would then enter the wheel). Move the metadata back; don't loosen the test.
 - `test_deploy_writable_home.py` fails when `docker-compose.yml`'s `read_only` service or the Helm chart (`readOnlyRootFilesystem`) has no writable mount at `HOME` (the Dockerfile's `ENV HOME`, or a `HOME` override in the service or ConfigMap), where the server creates `~/.simplenote_mcp` at import. A `ro` mode, `readOnly: true`, or a configMap or secret volume doesn't count. Restore the mount; don't loosen the test. It also fails if `read_only` or `readOnlyRootFilesystem` is dropped: then delete it along with the read-only root.
-
-- `test_check_openai_api_key.py` runs `scripts/ci/check_openai_api_key.sh` with real curl against a local HTTP server standing in for `GET /v1/models`. A 401 must skip the evals, because mcp-evals hangs after an auth error (#1092); every other status must still run them. A curl shim on `PATH` checks that the key stays out of curl's argv, and the rejected-key reason is followed through `parse_eval_results.py` and `render_quality_gate_report.sh`. Point `OPENAI_MODELS_URL` at the stub; never let a test reach the real endpoint.
 
 ## Work Guidance
 

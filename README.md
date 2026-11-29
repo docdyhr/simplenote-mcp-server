@@ -481,61 +481,7 @@ project from:2023-01-01 to:2023-12-31
 
 ---
 
-## 🧪 Testing & Evaluation
-
-### MCP Evaluations ✅
-
-**Status**: ✅ **WORKING** - Complete mcp-evals integration with TypeScript wrapper!
-
-This project includes comprehensive evaluations using [mcp-evals](https://github.com/mclenhard/mcp-evals) to ensure reliability and performance:
-
-```bash
-# Setup evaluation environment
-npm install
-npm run validate:evals
-
-# Run evaluation suites
-npm run eval:smoke          # Quick smoke tests (2-3 minutes) ✅ VERIFIED
-npm run eval:basic          # Standard evaluations (5-10 minutes)
-npm run eval:comprehensive  # Full evaluation suite (15-30 minutes)
-```
-
-**Latest Test Results**: 4/5 tests passing excellently (avg 4.1/5):
-
-- **Server Startup**: 4.6/5 ⭐ (Excellent)
-- **Authentication**: 4.0/5 ⭐ (Good)
-- **Note Operations**: 3.8/5 ⭐ (Good)
-- **Search**: 5.0/5 ⭐ (Perfect)
-- **Error Handling**: 1.4/5 ⚠️ (Needs improvement)
-
-#### Evaluation Types
-
-- **Smoke Tests**: Basic functionality validation
-- **CRUD Operations**: Note creation, reading, updating, deletion
-- **Search & Filtering**: Boolean search, tag filtering, date ranges
-- **Error Handling**: Authentication, network issues, edge cases
-- **Performance**: Large datasets, concurrent operations
-- **Security**: Input validation, authentication enforcement
-
-#### Automated Testing
-
-Evaluations run automatically on:
-
-- **Pull Requests**: Smoke + basic tests
-- **Releases**: Comprehensive evaluation suite
-- **Manual Trigger**: Full test matrix with detailed reporting
-
-The evaluations use OpenAI's GPT models to assess:
-
-- **Accuracy**: Correctness of responses
-- **Completeness**: Thoroughness of results
-- **Relevance**: Response appropriateness
-- **Clarity**: Response readability
-- **Performance**: Operation efficiency
-
-📁 See [`evals/README.md`](./evals/README.md) for detailed evaluation documentation.
-
-### Traditional Testing
+## 🧪 Testing
 
 ```bash
 # Python unit tests
@@ -617,17 +563,12 @@ python simplenote_mcp/tests/test_mcp_client.py
 
 ## 📚 Development
 
-### Quick Setup with mcp-evals
+### Setup
 
 ```bash
-# One-command setup including evaluations
-./setup-dev-env-with-evals.sh
-
-# Or manual setup
 git clone https://github.com/docdyhr/simplenote-mcp-server.git
 cd simplenote-mcp-server
 pip install -e ".[dev,test]"
-npm install  # For mcp-evals
 ```
 
 ### Local Development
@@ -639,61 +580,18 @@ python simplenote_mcp_server.py
 # Run Python tests
 pytest
 
-# Run mcp-evals
-npm run eval:smoke    # Quick validation
-npm run eval:basic    # Standard tests
-npm run eval:all      # Full test suite
-
 # Code quality
 ruff check .
 ruff format .
 mypy simplenote_mcp
 ```
 
-### Development Environment
-
-The setup script creates:
-
-- Python development environment with all dependencies
-- Node.js environment for mcp-evals
-- Example configuration files
-- Pre-commit hooks
-- Validation for all evaluation files
-
 ### Testing Strategy
 
 1. **Unit Tests**: Traditional Python pytest for core logic
 2. **Integration Tests**: MCP protocol compliance testing
 3. **Smoke Tests**: Quick validation of basic functionality
-4. **Evaluation Tests**: LLM-based assessment of real-world usage
-5. **Performance Tests**: Load and stress testing
-
-### Running MCP Evaluations
-
-#### Docker Method (Recommended)
-Due to potential permission issues with tsx, we recommend running MCP evaluations in Docker:
-
-```bash
-# Run smoke tests
-./scripts/run-evals-docker.sh smoke
-
-# Run basic evaluations
-./scripts/run-evals-docker.sh basic
-
-# Run comprehensive evaluations
-./scripts/run-evals-docker.sh comprehensive
-
-# Run all evaluations
-./scripts/run-evals-docker.sh all
-```
-
-#### Direct Method (if permissions allow)
-```bash
-npm run eval:smoke
-npm run eval:basic
-npm run eval:comprehensive
-npm run eval:all
-```
+4. **Performance Tests**: Load and stress testing
 
 ### Docker Development
 

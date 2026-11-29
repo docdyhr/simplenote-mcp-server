@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### CI
+
+- **The Evaluation Quality Gate and its npm tooling are removed.** On each pull request the
+  gate ran the prompts in `evals/*.yaml` with mcp-evals against the server in offline mode,
+  graded by OpenAI models. It was never a required check, and it duplicated what the pytest
+  suites already test against the same mock. What it measured beyond them, whether a model
+  picks the right tool from its description, a grader-scored run per PR measured noisily
+  (#1020), and only with a paid `OPENAI_API_KEY`. Since that secret was removed, the gate
+  skipped on every PR, the owner's included, while its log blamed "Dependabot/fork PR".
+  Removed: `evaluation-quality-gate.yml`, `mcp-evaluations.yml` and their three reusable
+  workflows, the three `.github/scripts` helpers that posted the gate's check and comments,
+  `scripts/ci/` (the key pre-flight from #1092 among them), `scripts/run-evals.sh`,
+  `scripts/run-evals-docker.sh`, `setup-dev-env-with-evals.sh`, `test-mcp-evals.sh`,
+  `Dockerfile.eval`, `docker-compose.eval.yml`, `mcp-server-wrapper.ts`, `tsconfig.json`,
+  `package.json`, `package-lock.json`, `evals/test-minimal.ts` and `evals/test-minimal.yaml`,
+  `docs/development/evaluation-best-practices.md` and the two test files. Without the npm
+  tree, the 7 dismissed advisories in it (`ai`, `zod`, `@opentelemetry/*`,
+  `@ai-sdk/provider-utils`) and Dependabot's weekly npm job go too. The prompts stay in
+  `evals/` as input for a pre-release check run with Claude; `evals/README.md` says how.
+  Nothing that ships changes: the npm tree was never in the Docker image or the PyPI package.
+
 ## [1.18.8] - 2026-12-08
 
 ### Changed
