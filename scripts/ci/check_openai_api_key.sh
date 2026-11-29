@@ -8,9 +8,12 @@
 # mcp-evals 2.0.1 never exits after an LLM API error: it hangs until
 # run_mcp_evaluations.sh's timeout fires, ~10 minutes later (#1092). So a
 # present key gets one cheap authenticated call, GET /v1/models, first. A
-# 401 or 403 means the key is rejected and is treated like a missing one.
-# Any other result (a network error, a 429, a 5xx) is not evidence about the
-# key, so the evaluations still run and the run reports what happened.
+# 401 means the key is rejected (expired, revoked, wrong) and is treated
+# like a missing one. Any other result is not evidence that the evals would
+# fail, so they still run: a 403 can be a restricted key that lacks only the
+# models scope, and a network error, 429 or 5xx says nothing about the key.
+# A key whose billing quota is used up still lists models, so this check
+# does not catch it.
 #
 # When the evaluations are skipped, write the placeholder
 # evaluation-output.txt that parse_eval_results.py reports as "skipped".
@@ -35,7 +38,7 @@ fi
 # The header goes through curl's config on stdin, never argv, so the key
 # stays out of the process list.
 status=$(printf 'header = "Authorization: Bearer %s"\n' "$OPENAI_API_KEY" |
-  curl --config - --silent --output /dev/null --write-out '%{http_code}' \
+  curl --config - --silent --show-error --output /dev/null --write-out '%{http_code}' \
     --max-time 20 "$MODELS_URL") || status="000"
 
 case "$status" in
@@ -43,12 +46,12 @@ case "$status" in
     echo "has-api-key=true" >> "$GITHUB_OUTPUT"
     echo "✅ OpenAI API key is available and accepted"
     ;;
-  401 | 403)
-    skip "OpenAI API key rejected (HTTP $status)"
-    echo "::warning title=OpenAI API key rejected::GET /v1/models returned HTTP $status: the OPENAI_API_KEY secret is expired or revoked, so the LLM evaluations were skipped. Replace or delete the secret."
+  401)
+    skip "OpenAI API key rejected (HTTP 401)"
+    echo "::warning title=OpenAI API key rejected::GET /v1/models returned HTTP 401: the OPENAI_API_KEY secret is expired, revoked or wrong, so the LLM evaluations were skipped. Replace or delete the secret."
     ;;
   *)
     echo "has-api-key=true" >> "$GITHUB_OUTPUT"
-    echo "::warning title=OpenAI key check inconclusive::GET /v1/models returned HTTP $status; running the evaluations anyway."
+    echo "::warning title=OpenAI key check inconclusive::GET /v1/models returned HTTP $status (403 can mean a restricted key without the models scope); running the evaluations anyway."
     ;;
 esac

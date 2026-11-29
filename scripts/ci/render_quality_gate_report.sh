@@ -51,11 +51,19 @@ EOF
 
 case "$STATUS" in
   skipped)
-    {
-      echo "⏭️ **Skipped** - \`OPENAI_API_KEY\` is not available to this run."
-      echo ""
-      echo "Dependabot and fork PRs can't read repository secrets. Dispatch the workflow to evaluate this change."
-    } >> quality-gate-report.md
+    if [ -n "$ERROR_REASON" ]; then
+      {
+        echo "⏭️ **Skipped** - ${ERROR_REASON}."
+        echo ""
+        echo "The \`OPENAI_API_KEY\` secret is set but was not accepted. Replace it, or delete it to skip the evaluations quietly."
+      } >> quality-gate-report.md
+    else
+      {
+        echo "⏭️ **Skipped** - \`OPENAI_API_KEY\` is not available to this run."
+        echo ""
+        echo "Dependabot and fork PRs can't read repository secrets. Dispatch the workflow to evaluate this change."
+      } >> quality-gate-report.md
+    fi
     ;;
   error)
     {
