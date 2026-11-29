@@ -27,6 +27,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Python ≥3.11 (`pymdown-extensions` 13 needs ≥3.11.5), which doesn't change who can install the
   locks.
 
+### Security
+
+- **Minimum dependency versions raised past known advisories.** `pyproject.toml` allowed five
+  runtime dependencies at versions with published advisories: `aiohttp>=3.9.0` (110 OSV
+  records), `cryptography>=44.0.0` (12), `mcp>=2.0.0` (5), `starlette>=0.49.1` (10) and
+  `urllib3>=2.6.3` (10, also in the `test` and `all` extras). The minimums are now the lowest
+  release that fixes them all: `aiohttp>=3.14.4`, `cryptography>=50.0.0`, `mcp>=2.2.0`,
+  `starlette>=1.3.1` and `urllib3>=2.8.0`. OSV reports no advisory against any of these, and
+  each supports Python 3.10. The Docker image and a fresh `pip install` already resolved newer
+  versions, so only installs pinned to old versions change. Both locks already meet the new
+  minimums and don't change. A Python 3.10 environment at exactly these minimums
+  (`uv pip compile --resolution lowest-direct`) passes the suite. The exception is
+  `tests/test_cache_utils_advanced.py::TestCacheErrorRecovery::test_cache_sync_partial_failure`,
+  which hangs on Python 3.10 at any dependency versions; CI tests only Python 3.13.
+
 ### Fixed
 
 - Docker Compose and the Helm chart exited at startup in every release since 1.16.1. Both run
