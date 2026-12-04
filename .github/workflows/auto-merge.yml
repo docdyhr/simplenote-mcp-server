@@ -16,11 +16,3 @@ jobs:
       contents: write
       checks: read
     uses: ./.github/workflows/reusable-auto-merge-pr.yml
-
-  dependabot-auto-merge:
-    if: github.actor == 'dependabot[bot]' && github.event_name == 'pull_request'
-    permissions:
-      pull-requests: write
-      contents: write
-    uses: ./.github/workflows/reusable-dependabot-auto-merge.yml
-    secrets: inherit

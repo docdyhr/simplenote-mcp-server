@@ -79,6 +79,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### CI
 
+- **Dependabot auto-merge now calls the org workflow.** The `dependabot-auto-merge` job in `auto-merge.yml` and `reusable-dependabot-auto-merge.yml` are replaced by `dependabot-auto-merge.yml`, a thin caller of `docdyhr/.github/.github/workflows/dependabot-auto-merge.yml@v1` on `pull_request`. Patch updates and minor updates of development dependencies get auto-merge; minor production updates now wait for review (the old job merged them); majors get the `needs-human` label. `ruff`, `cryptography`, `requests`, `urllib3` and `aiohttp` are held by whole package name (the old `contains()` test also held e.g. `types-requests`). It no longer approves the PR.
 - The evaluation quality gate now checks that `OPENAI_API_KEY` is accepted before it starts mcp-evals (#1092).
   `scripts/ci/check_openai_api_key.sh` used to check only that the secret was set, so an expired key started the
   suite, mcp-evals hung after its first 401, and every code-touching PR waited out the ~10-minute timeout and
