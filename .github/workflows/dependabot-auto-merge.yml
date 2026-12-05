@@ -24,7 +24,7 @@ permissions: {}
 jobs:
   auto-merge:
     if: github.event.pull_request.user.login == 'dependabot[bot]'
-    uses: docdyhr/.github/.github/workflows/dependabot-auto-merge.yml@v1
+    uses: docdyhr/.github/.github/workflows/dependabot-auto-merge.yml@ca78f0c66dd7eeb0d0ad1063e58bbb4ee3fae008 # v1.1.0
     permissions:
       contents: write # merge
       pull-requests: write # enable/disable auto-merge, add the label
