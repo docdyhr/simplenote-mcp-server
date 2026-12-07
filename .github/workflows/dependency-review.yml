@@ -24,6 +24,13 @@ jobs:
           # Allow specific licenses (Python ecosystem friendly)
           allow-licenses: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, Python-2.0, PSF-2.0, CC0-1.0, Unlicense, MPL-2.0, CNRI-Python
 
+          # Packages excluded from the license check (purl, no version = every version).
+          # docutils: from 0.23.1 GitHub's detection lists file-level GPL licenses
+          # (GPL-1.0+/GPL-3.0) found in its source tree alongside BSD and public domain.
+          # It is a dev-only transitive dependency (requirements-lock.txt, not
+          # requirements-runtime-lock.txt), so it never ships in the Docker image.
+          allow-dependencies-licenses: "pkg:pypi/docutils"
+
           # Deny specific licenses that might be problematic
           # deny-licenses: GPL-3.0, AGPL-3.0
 
@@ -44,6 +51,7 @@ jobs:
           echo "### Review Configuration:" >> $GITHUB_STEP_SUMMARY
           echo "- Fail on severity: moderate and above" >> $GITHUB_STEP_SUMMARY
           echo "- Allowed licenses: MIT, Apache-2.0, BSD, ISC, Python-2.0, PSF, CC0, Unlicense, MPL-2.0, CNRI-Python" >> $GITHUB_STEP_SUMMARY
+          echo "- License-check exceptions: docutils" >> "$GITHUB_STEP_SUMMARY"
           echo "- OpenSSF Scorecard: Enabled" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "Check the PR comment for detailed results." >> $GITHUB_STEP_SUMMARY
