@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.18.8] - 2026-12-08
+
 ### Changed
 
 - **Dependency refresh (2026-11-29)**: the Docker image (`requirements-runtime-lock.txt`) gets
@@ -26,6 +28,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `main` and on this branch. Both locks still target Python 3.13 only. 17 more packages now need
   Python ≥3.11 (`pymdown-extensions` 13 needs ≥3.11.5), which doesn't change who can install the
   locks.
+- **Runtime-lock updates since the refresh**: the Docker image also gets `cryptography` 50.0.2 →
+  51.0.0 (#1114, which raises `pyproject.toml`'s cap from `<51.0.0` to `<52.0.0`),
+  `opentelemetry-api` 1.45.2 → 1.45.3 (#1111), `pydantic` 2.14.3 → 2.14.4 with `pydantic_core`
+  2.50.4 → 2.50.5 (#1095), `certifi` 2026.10.23 → 2026.11.20 (#1096) and `charset-normalizer`
+  3.5.2 → 3.5.3 (#1098). None of them fixes a published advisory: OSV reports no vulnerability in
+  the runtime lock of 1.18.7 or of this release (56 pins each). The dev lock now takes `httpx`
+  0.29.0 (#1109), held back above: starlette caps `httpx<0.29.0` only in its `full` extra, which
+  nothing here installs.
 
 ### Security
 
@@ -41,6 +51,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`uv pip compile --resolution lowest-direct`) passes the suite. The exception is
   `tests/test_cache_utils_advanced.py::TestCacheErrorRecovery::test_cache_sync_partial_failure`,
   which hangs on Python 3.10 at any dependency versions; CI tests only Python 3.13.
+
+### CI
+
+- **Dependabot auto-merge now calls the org workflow.** The `dependabot-auto-merge` job in `auto-merge.yml` and `reusable-dependabot-auto-merge.yml` are replaced by `dependabot-auto-merge.yml`, a thin caller of `docdyhr/.github/.github/workflows/dependabot-auto-merge.yml` at `v1.1.0` (pinned by commit SHA) on `pull_request`. Patch updates and minor updates of development dependencies get auto-merge; minor production updates now wait for review (the old job merged them); majors get the `needs-human` label. `ruff`, `cryptography`, `requests`, `urllib3` and `aiohttp` are held by whole package name (the old `contains()` test also held e.g. `types-requests`). It no longer approves the PR.
+- The evaluation quality gate now checks that `OPENAI_API_KEY` is accepted before it starts mcp-evals (#1092).
+  `scripts/ci/check_openai_api_key.sh` used to check only that the secret was set, so an expired key started the
+  suite, mcp-evals hung after its first 401, and every code-touching PR waited out the ~10-minute timeout and
+  showed a failed `run-evaluations` job. The script now calls `GET /v1/models` (20 s cap). A 401 skips the
+  evaluations with a warning annotation, and the gate report now says "OpenAI API key rejected (HTTP 401)" instead
+  of "not available to this run". Any other result still runs them: a 403 can be a restricted key that lacks only
+  the models scope, and a network error, 429 or 5xx says nothing about the key. A key whose quota is used up still
+  lists models, so it is not caught. A secret holding a quote, backslash or whitespace is skipped as malformed.
+  The key goes to curl through its config on stdin, not argv, and the check run names the skip reason too.
+  `tests/test_check_openai_api_key.py` covers each case against a local stub server.
+
+## [1.18.7] - 2026-11-26
 
 ### Fixed
 
@@ -76,20 +102,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and `docs/ci-cd/documentation.md` no longer list its badges, and
   `docs/development/evaluation-best-practices.md`'s "Development Setup Guide" link now points
   at its source-install section.
-
-### CI
-
-- **Dependabot auto-merge now calls the org workflow.** The `dependabot-auto-merge` job in `auto-merge.yml` and `reusable-dependabot-auto-merge.yml` are replaced by `dependabot-auto-merge.yml`, a thin caller of `docdyhr/.github/.github/workflows/dependabot-auto-merge.yml` at `v1.1.0` (pinned by commit SHA) on `pull_request`. Patch updates and minor updates of development dependencies get auto-merge; minor production updates now wait for review (the old job merged them); majors get the `needs-human` label. `ruff`, `cryptography`, `requests`, `urllib3` and `aiohttp` are held by whole package name (the old `contains()` test also held e.g. `types-requests`). It no longer approves the PR.
-- The evaluation quality gate now checks that `OPENAI_API_KEY` is accepted before it starts mcp-evals (#1092).
-  `scripts/ci/check_openai_api_key.sh` used to check only that the secret was set, so an expired key started the
-  suite, mcp-evals hung after its first 401, and every code-touching PR waited out the ~10-minute timeout and
-  showed a failed `run-evaluations` job. The script now calls `GET /v1/models` (20 s cap). A 401 skips the
-  evaluations with a warning annotation, and the gate report now says "OpenAI API key rejected (HTTP 401)" instead
-  of "not available to this run". Any other result still runs them: a 403 can be a restricted key that lacks only
-  the models scope, and a network error, 429 or 5xx says nothing about the key. A key whose quota is used up still
-  lists models, so it is not caught. A secret holding a quote, backslash or whitespace is skipped as malformed.
-  The key goes to curl through its config on stdin, not argv, and the check run names the skip reason too.
-  `tests/test_check_openai_api_key.py` covers each case against a local stub server.
 
 ## [1.18.6] - 2026-11-20
 
@@ -1495,7 +1507,9 @@ This release marks a significant milestone with **98% startup performance improv
 [1.10.1]: https://github.com/docdyhr/simplenote-mcp-server/compare/v1.10.0...v1.10.1
 [1.10.0]: https://github.com/docdyhr/simplenote-mcp-server/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/docdyhr/simplenote-mcp-server/compare/v1.8.1...v1.9.0
-[Unreleased]: https://github.com/docdyhr/simplenote-mcp-server/compare/v1.18.6...HEAD
+[Unreleased]: https://github.com/docdyhr/simplenote-mcp-server/compare/v1.18.8...HEAD
+[1.18.8]: https://github.com/docdyhr/simplenote-mcp-server/compare/v1.18.7...v1.18.8
+[1.18.7]: https://github.com/docdyhr/simplenote-mcp-server/compare/v1.18.6...v1.18.7
 [1.18.6]: https://github.com/docdyhr/simplenote-mcp-server/compare/v1.18.5...v1.18.6
 [1.18.5]: https://github.com/docdyhr/simplenote-mcp-server/compare/v1.18.4...v1.18.5
 [1.18.4]: https://github.com/docdyhr/simplenote-mcp-server/compare/v1.18.3...v1.18.4
