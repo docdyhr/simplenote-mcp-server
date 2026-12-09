@@ -29,7 +29,7 @@ certifi==2026.11.20
 cffi==2.1.1
 charset-normalizer==3.5.3
 click==8.5.1
-cryptography==51.0.0
+cryptography==51.0.1
 frozenlist==1.8.0
 h11==0.16.0
 httpcore2==2.16.2
