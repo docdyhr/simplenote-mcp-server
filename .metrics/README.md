@@ -1,6 +1,8 @@
 # CI/CD Metrics Dashboard
 
-> Last updated: $(date)
+> Historical snapshot from 2025-09-06 (commit 138d802). Nothing in this repository
+> regenerates it, so it lists workflows that have since been removed, such as the
+> Evaluation Quality Gate and MCP Evaluations.
 
 ## 📊 7-Day Overview
 

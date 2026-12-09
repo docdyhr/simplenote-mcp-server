@@ -19,9 +19,6 @@ ruff check .
 ruff format .
 mypy simplenote_mcp
 bandit -c pyproject.toml -r simplenote_mcp   # always pass -c; bare invocation misapplies exclude_dirs
-
-# Evaluations (npm devDependency tree, never shipped — see package.json)
-npm install && npm run eval:smoke   # eval:basic, eval:comprehensive, eval:all also available
 ```
 
 Always invoke `.venv/bin/pytest` / `.venv/bin/ruff` / `.venv/bin/mypy` / `.venv/bin/bandit` explicitly, or prefix with `source .venv/bin/activate &&` in the same shell call — each Bash invocation is a fresh shell, so a prior `activate` does not persist and bare commands silently resolve through the pyenv shim to the global environment instead of `.venv`.
@@ -41,7 +38,7 @@ tests/                  # Primary CI-wired pytest tree — see tests/AGENTS.md
 scripts/                # CI/quality/release tooling — see scripts/AGENTS.md
 helm/                   # Helm chart — see helm/AGENTS.md
 .github/workflows/      # CI/CD pipelines — see .github/workflows/AGENTS.md
-docs/, evals/           # Reference docs and mcp-evals suites; no durable local contracts of their own
+docs/, evals/           # Reference docs and LLM eval prompts (not run in CI); no durable local contracts of their own
 ```
 
 ### Design patterns
