@@ -104,9 +104,11 @@ jobs:
             type=raw,value=v${{ inputs.version }}
             type=raw,value=${{ inputs.version }}
 
-      - name: Compute weekly cache-bust date
+      # Daily, not weekly: a weekly key kept a cached apt-get upgrade layer for
+      # up to 7 days after Debian shipped a fix (libc6 deb13u6, 2026-12).
+      - name: Compute daily cache-bust date
         id: cache_date
-        run: echo "date=$(date -u +%Y-W%V)" >> "$GITHUB_OUTPUT"
+        run: echo "date=$(date -u +%F)" >> "$GITHUB_OUTPUT"
 
       - name: Build and push Docker image
         id: build
