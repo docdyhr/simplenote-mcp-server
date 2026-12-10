@@ -166,7 +166,7 @@ typing_extensions==4.16.0
 tzdata==2026.6
 urllib3==2.8.0
 uvicorn==0.55.0
-virtualenv==21.15.14
+virtualenv==21.16.0
 watchdog==7.1.1
 wheel==0.48.0
 wheel-filename==2.1.0
