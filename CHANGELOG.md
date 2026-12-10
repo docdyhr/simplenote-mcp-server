@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### CI
 
+- **The Docker build's `apt-get upgrade` cache now expires daily instead of weekly.**
+  `reusable-docker-build.yml` passes `CACHE_DATE` as `%Y-%m-%d` (was `%Y-W%V`, from #830).
+  With the weekly key, a cached upgrade layer kept `libc6 2.41-12+deb13u5` in the image for
+  days after Debian shipped `deb13u6`, leaving eight glibc CVEs (one high) open in code
+  scanning. The next build of `main` after this change picks up the fixed package.
+
 - **The Evaluation Quality Gate and its npm tooling are removed.** On each pull request the
   gate ran the prompts in `evals/*.yaml` with mcp-evals against the server in offline mode,
   graded by OpenAI models. It was never a required check, and it duplicated what the pytest
