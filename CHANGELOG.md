@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.18.9] - 2026-12-14
+
+### Changed
+
+- **Runtime-lock updates since 1.18.8**: the Docker image (`requirements-runtime-lock.txt`) gets
+  `cryptography` 51.0.0 → 51.0.1 (#1125), `idna` 3.20 → 3.21 (#1123) and `opentelemetry-api`
+  1.45.3 → 1.46.1 (#1126). None of them fixes a published advisory: OSV reports no
+  vulnerability in the runtime lock of 1.18.8 (56 pins). `pyproject.toml` doesn't change, so a
+  `pip install` from PyPI resolves the same as before.
+
+### Security
+
+- **The Docker image is rebuilt with Debian's fixed glibc.** The published `v1.18.8` image
+  (amd64 and arm64) carries `libc6 2.41-12+deb13u5`, which has eight CVEs: CVE-2026-136270
+  (high), CVE-2026-84243, CVE-2026-115819, CVE-2026-121757, CVE-2026-121758 and
+  CVE-2026-124024 (medium), and CVE-2026-100290 and CVE-2026-126765 (low). Debian's `deb13u6`
+  fixes them, and code scanning closed all eight on `main`'s image on 2026-12-10. This release's
+  image is built with the daily cache key below, so its `apt-get upgrade` layer installs the
+  fixed package. The PyPI package doesn't bundle glibc: a `pip install` runs on the host's C
+  library, which only the host's own OS updates can fix.
+
 ### CI
 
 - **The Docker build's `apt-get upgrade` cache now expires daily instead of weekly.**
@@ -1544,7 +1565,8 @@ This release marks a significant milestone with **98% startup performance improv
 [1.10.1]: https://github.com/docdyhr/simplenote-mcp-server/compare/v1.10.0...v1.10.1
 [1.10.0]: https://github.com/docdyhr/simplenote-mcp-server/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/docdyhr/simplenote-mcp-server/compare/v1.8.1...v1.9.0
-[Unreleased]: https://github.com/docdyhr/simplenote-mcp-server/compare/v1.18.8...HEAD
+[Unreleased]: https://github.com/docdyhr/simplenote-mcp-server/compare/v1.18.9...HEAD
+[1.18.9]: https://github.com/docdyhr/simplenote-mcp-server/compare/v1.18.8...v1.18.9
 [1.18.8]: https://github.com/docdyhr/simplenote-mcp-server/compare/v1.18.7...v1.18.8
 [1.18.7]: https://github.com/docdyhr/simplenote-mcp-server/compare/v1.18.6...v1.18.7
 [1.18.6]: https://github.com/docdyhr/simplenote-mcp-server/compare/v1.18.5...v1.18.6
