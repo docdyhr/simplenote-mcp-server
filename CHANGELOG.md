@@ -25,7 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   CVE-2026-124024 (medium), and CVE-2026-100290 and CVE-2026-126765 (low). Debian's `deb13u6`
   fixes them, and code scanning closed all eight on `main`'s image on 2026-12-10. This release's
   image is built with the daily cache key below, so its `apt-get upgrade` layer installs the
-  fixed package. The PyPI package doesn't include glibc and isn't affected.
+  fixed package. The PyPI package doesn't bundle glibc: a `pip install` runs on the host's C
+  library, which only the host's own OS updates can fix.
 
 ### CI
 
