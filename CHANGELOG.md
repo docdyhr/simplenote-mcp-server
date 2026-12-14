@@ -38,6 +38,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `evals/` as input for a pre-release check run with Claude; `evals/README.md` says how.
   Nothing that ships changes: the npm tree was never in the Docker image or the PyPI package.
 
+### Documentation
+
+- **`CLAUDE.md` is now the single line `@AGENTS.md`.** It said Claude Code reads `AGENTS.md`
+  on its own, which it does not. The root `AGENTS.md` (175 → 131 lines) drops rules that CI,
+  tests, child `AGENTS.md` files or the governed file itself already carry.
+
 ## [1.18.8] - 2026-12-08
 
 ### Changed
