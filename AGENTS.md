@@ -15,11 +15,10 @@ Each Bash call is a fresh shell: run `.venv/bin/<tool>`, because a bare `pytest`
 
 ## Local Contracts
 
-- **`setup.py` stays a one-line `setup(version=...)` shim**: the release scripts rewrite it with sed.
-- **Package metadata lives only in `pyproject.toml`'s `[project]` table.** Leave out `license-files`: the Docker build context excludes LICENSE, and a pattern that matches nothing becomes a setuptools error after 2027-02-18. After a packaging change, `python -m build` prints no warnings (from the Docker builder's files, only `README.md cannot be found`), and the wheel's `METADATA` and file list differ from main's only where intended.
+- **Package metadata lives only in `pyproject.toml`'s `[project]` table.** After a packaging change, `python -m build` prints no warnings (from the Docker builder's files, only `README.md cannot be found`), and the wheel's `METADATA` and file list differ from main's only where intended.
 - **Releases are manual**: `release.yml` runs only on `workflow_dispatch`; merging a PR to `main` never cuts a release.
 - **The runtime Docker image has no pip, setuptools or wheel** (the final stage uninstalls them). Install runtime dependencies in the builder stage from `requirements-runtime-lock.txt`, and add nothing after the uninstall that needs pip, setuptools or `pkg_resources`: that brings back the Trivy findings from their vendored packages (#937). Check a Dockerfile change with a local `linux/amd64` build and `trivy image`.
-- **Both lock files target Python 3.13**, not the `requires-python` floor: several pins need ≥3.11, so installs on 3.10–3.12 go through `pyproject.toml`. Don't hold lock pins back for 3.10; dropping 3.10 means raising `requires-python` in its own PR.
+- **Both lock files target Python 3.13**, not the `requires-python` floor: several pins need ≥3.11; installs on 3.10–3.12 go through `pyproject.toml`. Don't hold lock pins back for 3.10; dropping 3.10 means raising `requires-python` in its own PR.
 - **A read-only root needs writable `/tmp`, `simplenote_mcp/logs/` and `HOME`**: import writes logs and `~/.simplenote_mcp/logs/metrics`, startup writes PID files to the temp directory, and without a writable `HOME` the server exits at import with `Read-only file system`. `docker-compose.yml` and the Helm chart mount all three (`HOME` is `/home/mcp`); keep them.
 - **No credentials, tokens, or Simplenote account data** in any AGENTS.md, doc, script output, or committed fixture, ever.
 - **`docs/changelog.md` includes the root `CHANGELOG.md`** (`pymdownx.snippets`): edit only the root file.
