@@ -29,8 +29,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Dockerfile.eval`, `docker-compose.eval.yml`, `mcp-server-wrapper.ts`, `tsconfig.json`,
   `package.json`, `package-lock.json`, `evals/test-minimal.ts` and `evals/test-minimal.yaml`,
   `docs/development/evaluation-best-practices.md` and the two test files. Without the npm
-  tree, the 7 dismissed advisories in it (`ai`, `zod`, `@opentelemetry/*`,
-  `@ai-sdk/provider-utils`) and Dependabot's weekly npm job go too. The prompts stay in
+  tree, the 7 dismissed advisories in it go too: `ai` (GHSA-rwvc-j5jr-mgvh), `zod`
+  (GHSA-mrhx-c7xc-m3w5), `@opentelemetry/sdk-node` and `@opentelemetry/exporter-prometheus`
+  (GHSA-q7rr-3cgh-j5r3), `@opentelemetry/propagator-jaeger` (GHSA-45rx-2jwx-cxfr),
+  `@opentelemetry/core` (GHSA-8988-4f7v-96qf) and `@ai-sdk/provider-utils`
+  (GHSA-866g-f22w-33x8). Dependabot closed them as fixed on 2026-12-09, when the manifest
+  went. Dependabot's weekly npm job goes as well. The prompts stay in
   `evals/` as input for a pre-release check run with Claude; `evals/README.md` says how.
   Nothing that ships changes: the npm tree was never in the Docker image or the PyPI package.
 
