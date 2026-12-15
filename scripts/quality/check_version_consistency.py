@@ -148,33 +148,6 @@ def update_version_file(root: Path, version: str) -> bool:
         return False
 
 
-def update_pyproject_version(root: Path, version: str) -> bool:
-    """Update version in pyproject.toml.
-
-    Args:
-        root: Project root directory
-        version: Version string to write
-
-    Returns:
-        True if successful, False otherwise
-    """
-    pyproject_file = root / "pyproject.toml"
-    try:
-        content = pyproject_file.read_text()
-        updated = re.sub(
-            r'^version\s*=\s*"[^"]+"',
-            f'version = "{version}"',
-            content,
-            flags=re.MULTILINE,
-        )
-        pyproject_file.write_text(updated)
-        print(f"✅ Updated pyproject.toml to {version}")
-        return True
-    except Exception as e:
-        print(f"❌ Error updating pyproject.toml: {e}", file=sys.stderr)
-        return False
-
-
 def update_init_version(root: Path, version: str) -> bool:
     """Update version in simplenote_mcp/__init__.py.
 

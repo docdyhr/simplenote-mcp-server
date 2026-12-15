@@ -14,16 +14,6 @@ import subprocess
 import sys
 from typing import Any
 
-# Define report categories
-REPORT_CATEGORIES = {
-    "formatting": "Code Formatting",
-    "lint": "Linting Issues",
-    "type": "Type Checking",
-    "security": "Security Analysis",
-    "coverage": "Test Coverage",
-    "docstring": "Documentation Coverage",
-}
-
 
 def run_command(cmd: list[str], cwd: str | None = None) -> tuple[str, str, int]:
     """Run a command and return stdout, stderr, and return code.
