@@ -31,11 +31,13 @@ if [ "$1" = "--help" ] || [ "$1" = "-h" ]; then
     exit 0
 fi
 
-# Try to run with console script first, fallback to module execution
+# Try to run with console script first, fallback to module execution.
+# The banners go to stderr: MCP's stdio transport reads every stdout line as a
+# protocol message.
 if check_console_script; then
-    echo "Using console script: simplenote-mcp-server"
+    echo "Using console script: simplenote-mcp-server" >&2
     exec simplenote-mcp-server "$@"
 else
-    echo "Using module execution: python -m simplenote_mcp"
+    echo "Using module execution: python -m simplenote_mcp" >&2
     exec python -m simplenote_mcp "$@"
 fi

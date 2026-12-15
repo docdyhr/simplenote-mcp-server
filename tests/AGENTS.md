@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Primary, CI-wired pytest tree (`testpaths = tests` in `pytest.ini`) — 73 test files. All new tests go here, not in the legacy `simplenote_mcp/tests/` tree (see that folder's `AGENTS.md`).
+Primary, CI-wired pytest tree (`testpaths = tests` in `pytest.ini`) — 74 test files. All new tests go here, not in the legacy `simplenote_mcp/tests/` tree (see that folder's `AGENTS.md`).
 
 ## Ownership
 
@@ -24,6 +24,7 @@ Primary, CI-wired pytest tree (`testpaths = tests` in `pytest.ini`) — 73 test 
 - `test_tool_pin_parity.py` fails when pyproject's exact `ruff`/`mypy` pin differs from `requirements-lock.txt`, the pre-commit hook `rev:`, or a `<tool>==` pin in a workflow. Dependabot bumps only pyproject and the lock, so on a failing bot PR bump the hook `rev:` on that branch. Don't loosen the test.
 - `test_packaging_metadata.py` fails when package metadata moves out of `pyproject.toml`'s `[project]` table (classifiers, license, anything but `version` in `setup.py`, any `[metadata]`/`[options]` in `setup.cfg`), where setuptools ignores it, or when `include-package-data = false` goes (the `.sh` dev scripts would then enter the wheel). Move the metadata back; don't loosen the test.
 - `test_deploy_writable_home.py` fails when `docker-compose.yml`'s `read_only` service or the Helm chart (`readOnlyRootFilesystem`) has no writable mount at `HOME` (the Dockerfile's `ENV HOME`, or a `HOME` override in the service or ConfigMap), where the server creates `~/.simplenote_mcp` at import. A `ro` mode, `readOnly: true`, or a configMap or secret volume doesn't count. Restore the mount; don't loosen the test. It also fails if `read_only` or `readOnlyRootFilesystem` is dropped: then delete it along with the read-only root.
+- `test_docker_entrypoint.py` fails when `docker-entrypoint.sh` writes anything but the server's own output to stdout, on either launch path (console script, `python -m` fallback): MCP's stdio transport reads every stdout line as a protocol message. Send new entrypoint output to stderr; don't loosen the test.
 
 ## Work Guidance
 
