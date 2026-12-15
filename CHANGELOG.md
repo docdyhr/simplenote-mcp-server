@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **The Docker image no longer writes its launch banner to stdout.** `docker-entrypoint.sh`
+  printed `Using console script: simplenote-mcp-server` (or the `python -m` fallback line) on
+  stdout before starting the server, and MCP clients read it as a malformed protocol message:
+  a JSON parse error in the client's log at every start. Both lines now go to stderr, and
+  `tests/test_docker_entrypoint.py` checks that stdout carries only the server's output on both
+  launch paths. The matching troubleshooting entry in `docs/installation.md` is removed.
+
 ## [1.18.9] - 2026-12-14
 
 ### Changed

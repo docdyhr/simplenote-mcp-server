@@ -608,11 +608,6 @@ replace it. Otherwise clear the cached token and restart:
 **Search misses notes in a large account.** Raise `CACHE_MAX_SIZE` to at least
 your note count.
 
-**With the Docker image, the client's log shows a JSON parse error at every
-start.** The image's entrypoint prints `Using console script: simplenote-mcp-server`
-to stdout before the server starts, and the client reads that line as a
-protocol message. The session works anyway.
-
 **Where are the logs?** The server always logs to stderr, which clients
 usually capture. Claude Desktop writes it to `mcp-server-simplenote.log`. With
 `LOG_TO_FILE=true`, the default, the server also writes `server.log` in the
