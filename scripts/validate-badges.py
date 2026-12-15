@@ -228,26 +228,6 @@ class BadgeValidator:
             "summary": f"{working} working, {failing} failing, {rate_limited} rate-limited",
         }
 
-    def check_badge_accessibility(self, url: str) -> dict[str, Any]:
-        """Check if badge is accessible and responding."""
-        try:
-            response = self.session.get(url, timeout=10, allow_redirects=True)
-            accessible = response.status_code == 200
-        except Exception:
-            accessible = False
-
-        return {"url": url, "accessible": accessible}
-
-    def analyze_badge_status(self, url: str) -> dict[str, Any]:
-        """Analyze the status indicated by the badge."""
-        # Placeholder for future implementation
-        return {"url": url, "status": "unknown"}
-
-    def generate_detailed_report(self, results: dict[str, Any]) -> None:
-        """Generate detailed validation report."""
-        # Placeholder for future implementation
-        pass
-
     def generate_report(self, validation_results: dict) -> str:
         """Generate a detailed validation report."""
         if validation_results["total"] == 0:

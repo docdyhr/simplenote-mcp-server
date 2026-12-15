@@ -67,28 +67,6 @@ class DependencySecurityScanner:
             print(f"Warning: Could not check vulnerabilities for {package_name}: {e}")
             return []
 
-    def check_vulnerabilities_safety(self, requirements_file: str) -> dict:
-        """Check vulnerabilities using safety CLI tool."""
-        try:
-            result = subprocess.run(
-                ["safety", "check", "-r", requirements_file, "--json"],
-                capture_output=True,
-                text=True,
-                timeout=60,
-            )
-
-            if result.returncode == 0:
-                return {"vulnerabilities": []}
-            else:
-                try:
-                    return json.loads(result.stdout)
-                except json.JSONDecodeError:
-                    return {"error": result.stderr}
-
-        except (subprocess.TimeoutExpired, FileNotFoundError):
-            print("Warning: safety tool not available or timed out")
-            return {"error": "safety not available"}
-
     def analyze_package_security(self, package_name: str, version: str) -> dict:
         """Comprehensive security analysis of a package."""
         analysis = {
@@ -127,26 +105,6 @@ class DependencySecurityScanner:
         analysis["security_score"] = max(0, analysis["security_score"])
 
         return analysis
-
-
-def parse_requirements(requirements_content: str) -> list[tuple[str, str]]:
-    """Parse requirements content and extract package names and versions."""
-    packages = []
-
-    for line in requirements_content.strip().split("\n"):
-        line = line.strip()
-        if not line or line.startswith("#") or line.startswith("-"):
-            continue
-
-        # Handle different requirement formats
-        if "==" in line:
-            parts = line.split("==")
-            if len(parts) == 2:
-                package_name = parts[0].strip()
-                version = parts[1].strip().split()[0]  # Remove any trailing comments
-                packages.append((package_name, version))
-
-    return packages
 
 
 def generate_secure_requirements(pyproject_path: str, output_path: str) -> None:

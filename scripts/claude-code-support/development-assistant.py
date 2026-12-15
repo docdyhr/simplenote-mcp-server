@@ -9,7 +9,6 @@ import json
 import os
 import subprocess
 import time
-from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -52,40 +51,6 @@ class DevelopmentAssistant:
                 json.dump(self.config, f, indent=2)
         except Exception as e:
             print(f"Warning: Could not save config: {e}")
-
-    def learn_from_action(self, action: str, context: dict[str, Any], success: bool):
-        """Learn from user actions to improve suggestions"""
-        if not self.config.get("learning_mode", False):
-            return
-
-        pattern_key = f"{action}_{context.get('file_type', 'unknown')}"
-
-        if pattern_key not in self.config["patterns"]:
-            self.config["patterns"][pattern_key] = {
-                "success_count": 0,
-                "failure_count": 0,
-                "contexts": [],
-            }
-
-        pattern = self.config["patterns"][pattern_key]
-
-        if success:
-            pattern["success_count"] += 1
-        else:
-            pattern["failure_count"] += 1
-
-        pattern["contexts"].append(
-            {
-                "timestamp": datetime.now().isoformat(),
-                "context": context,
-                "success": success,
-            }
-        )
-
-        # Keep only recent contexts
-        pattern["contexts"] = pattern["contexts"][-10:]
-
-        self._save_config()
 
     def suggest_actions(self, current_file: str | None = None) -> list[str]:
         """Suggest relevant actions based on context and learning"""

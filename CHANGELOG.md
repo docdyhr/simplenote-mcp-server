@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- Removed unused internal code (dead-code sweep) from the dev-only `scripts/` tooling: eight
+  never-called functions, methods and constants. The shipped package does not change.
+
 ### Fixed
 
 - **The Docker image no longer writes its launch banner to stdout.** `docker-entrypoint.sh`
