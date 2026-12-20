@@ -86,7 +86,7 @@ mkdocstrings-python==2.0.11
 more-itertools==11.2.1
 msgpack==1.2.4
 multidict==7.2.1
-mypy==2.4.1
+mypy==2.5.0
 mypy_extensions==1.2.0
 nh3==0.3.8
 nodeenv==1.12.0
