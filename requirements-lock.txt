@@ -128,7 +128,7 @@ python-dotenv==1.2.4
 python-multipart==0.0.34
 pytokens==0.4.1
 pytz==2026.6
-PyYAML==6.0.4
+PyYAML==6.0.5
 pyyaml_env_tag==1.1
 radon==6.0.1
 readme_renderer==46.0
