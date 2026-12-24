@@ -28,6 +28,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   #1144 and #1142 left the hooks behind, and the pin-parity test failed both. Neither tool
   reports anything new.
 
+### CI
+
+- **Dependency Review accepts Python-2.0.1**: `distlib` 0.4.5 declares this licence, a later
+  revision of the already allowed Python-2.0, so the required check failed its Dependabot PR
+  (#1146). `distlib` 0.4.4 → 0.4.5 in the dev lock comes with it.
+
 ## [1.18.9] - 2026-12-14
 
 ### Changed
