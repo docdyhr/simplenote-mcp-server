@@ -33,7 +33,7 @@ coverage==7.17.5
 cryptography==51.0.1
 cyclonedx-python-lib==11.14.0
 defusedxml==0.7.1
-distlib==0.4.4
+distlib==0.4.5
 docutils==0.23.1
 dparse==0.6.4
 filelock==4.3.2
