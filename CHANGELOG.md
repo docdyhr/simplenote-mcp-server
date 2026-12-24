@@ -21,6 +21,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `tests/test_docker_entrypoint.py` checks that stdout carries only the server's output on both
   launch paths. The matching troubleshooting entry in `docs/installation.md` is removed.
 
+### Changed
+
+- **Dev tooling**: `ruff` 0.17.6 → 0.17.8 and `mypy` 2.4.1 → 2.5.0 at every pin site:
+  `pyproject.toml`'s `dev`/`all` extras, the dev lock and the pre-commit hooks. Dependabot's
+  #1144 and #1142 left the hooks behind, and the pin-parity test failed both. Neither tool
+  reports anything new.
+
 ## [1.18.9] - 2026-12-14
 
 ### Changed
