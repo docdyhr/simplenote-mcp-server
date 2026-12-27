@@ -52,7 +52,7 @@ propcache==0.5.4
 pycparser==3.12
 pydantic==2.14.4
 pydantic_core==2.50.5
-Pygments==2.21.0
+Pygments==2.21.1
 PyJWT==2.15.1
 python-dateutil==3.0.0
 python-dotenv==1.2.4
