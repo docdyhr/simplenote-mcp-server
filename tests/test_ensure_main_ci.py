@@ -19,9 +19,12 @@ SCRIPT = REPO_ROOT / "scripts" / "ci" / "ensure_main_ci.sh"
 WORKFLOWS = REPO_ROOT / ".github" / "workflows"
 SHA = "94f53520f33e508ee3c177ee5f338acbb062f68c"
 
-pytestmark = pytest.mark.skipif(not shutil.which("bash"), reason="needs bash")
+pytestmark = pytest.mark.skipif(
+    not (shutil.which("bash") and shutil.which("jq")), reason="needs bash and jq"
+)
 
-# Runs exist for the workflows named in FAKE_HAS_RUN, and for any dispatched here.
+# Runs exist for the workflows named in FAKE_HAS_RUN (event FAKE_EVENT), and for any
+# dispatched here. The script's own --jq filter runs on the reply, as gh would run it.
 FAKE_GH = r"""#!/bin/bash
 echo "$*" >> "$FAKE_GH_LOG"
 case "$*" in
@@ -30,7 +33,9 @@ case "$*" in
     [ -z "${FAKE_API_FAILS:-}" ] || exit 1
     wf="${2#*workflows/}"; wf="${wf%%/*}"
     if [[ " $FAKE_HAS_RUN " == *" $wf "* ]] || grep -q "^workflow run $wf " "$FAKE_GH_LOG"
-    then [ -z "${FAKE_NEVER_LISTED:-}" ] && echo 1 || echo 0; else echo 0; fi ;;
+    then runs="{\"event\":\"${FAKE_EVENT:-push}\"}"; else runs=""; fi
+    [ -z "${FAKE_NEVER_LISTED:-}" ] || runs=""
+    echo "{\"workflow_runs\":[$runs]}" | jq "$4" ;;
   "workflow run "*" --repo o/r --ref main") ;;
   *) echo "unexpected gh call: $*" >&2; exit 2 ;;
 esac
@@ -87,6 +92,17 @@ def test_a_head_that_has_its_runs_gets_no_second_one(tmp_path):
 def test_starts_only_the_missing_one(tmp_path):
     result, started = _run(
         tmp_path, "unified-ci.yml", "security.yml", FAKE_HAS_RUN="unified-ci.yml"
+    )
+    assert result.returncode == 0, result.stderr
+    assert started == ["security.yml"]
+
+
+def test_a_pull_request_run_does_not_cover_main(tmp_path):
+    result, started = _run(
+        tmp_path,
+        "security.yml",
+        FAKE_HAS_RUN="security.yml",
+        FAKE_EVENT="pull_request",
     )
     assert result.returncode == 0, result.stderr
     assert started == ["security.yml"]

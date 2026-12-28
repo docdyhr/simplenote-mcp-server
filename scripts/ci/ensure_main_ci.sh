@@ -17,8 +17,10 @@ fi
 sha="${SHA:-$(gh api "repos/$REPO/commits/main" --jq .sha)}"
 echo "main: $sha"
 
+# A pull_request run never counts: a fork's branch can be called main too.
 runs_on_main() { # workflow
-  gh api "repos/$REPO/actions/workflows/$1/runs?head_sha=$sha&branch=main&per_page=1" --jq .total_count
+  gh api "repos/$REPO/actions/workflows/$1/runs?head_sha=$sha&branch=main&per_page=100" \
+    --jq '[.workflow_runs[] | select(.event | IN("push", "workflow_dispatch", "schedule"))] | length'
 }
 
 for workflow in "$@"; do
