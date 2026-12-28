@@ -14,6 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Merges made by GitHub Actions now get CI on `main`.** GitHub starts no push workflows for a
+  merge made with `GITHUB_TOKEN`, so auto-merged Dependabot updates reached `main` with no CI run,
+  no security scan and no new `latest` Docker image. `main-ci-after-merge.yml` now starts the
+  pipeline and the scan when `main`'s HEAD has no run of them.
+
 - **The Docker image no longer writes its launch banner to stdout.** `docker-entrypoint.sh`
   printed `Using console script: simplenote-mcp-server` (or the `python -m` fallback line) on
   stdout before starting the server, and MCP clients read it as a malformed protocol message:

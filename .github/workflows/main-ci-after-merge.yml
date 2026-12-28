@@ -1,0 +1,47 @@
+name: Main CI After Bot Merge
+
+# GitHub starts no push workflows for a merge made with GITHUB_TOKEN, which is
+# how dependabot-auto-merge.yml, auto-merge.yml and release.yml merge. Without
+# this, main's new HEAD gets no CI run, no security scan and no Docker image.
+# A workflow_dispatch made with GITHUB_TOKEN does start a run, so this starts
+# the missing ones. It does nothing when main's HEAD already has them.
+on:
+  # A Dependabot PR's pipeline ends with a Docker build, minutes after its
+  # required checks let the merge through, so the merge has landed by then.
+  workflow_run:
+    workflows: ["Unified CI/CD Pipeline"]
+    types: [completed]
+  # Catches a merge that lands after its pipeline: a label auto-merge waits for
+  # the Docker build, a release PR for its approval.
+  schedule:
+    - cron: "43 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+# One check at a time, so two can't start the same run. A run that will skip its
+# job gets its own group: in the shared one it would replace a waiting check.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'workflow_run' && github.event.workflow_run.event != 'pull_request' && github.run_id || 'check' }}
+  cancel-in-progress: false
+
+jobs:
+  ensure-main-ci:
+    name: Start missing CI on main
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      # main, never the PR's branch: this job can start workflows.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Start the runs main's HEAD is missing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: bash scripts/ci/ensure_main_ci.sh unified-ci.yml security.yml
